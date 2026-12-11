@@ -15,11 +15,13 @@
    - Cruce de prefijos para empresas cargadas en Odoo, marcando registros sin coincidencia (`NOT MATCH`) y generando auditoría (`647fec2`, `25f0b42`, `d79a774`).
    - Actualización de `partner_id/id` con los **664 IDs oficiales de Odoo** e incorporación de los 5 casos validados (`62a0b4d`) en `Plantillas/MIGRACION_PREFIJOS_20260514.xlsx` y `Plantillas/AUDITORIA_CRUCE_PREFIJOS.xlsx`.
 3. **Generación de Plantillas de Migración GTIN (10/12/2026 — `3e4408b`):**
-   - Procesamiento de `GTIN_POR_CARGAR.xlsx` dividiendo los registros listos para Odoo en **13 lotes de máximo 10.000 registros** (`Plantillas/GTIN/MIGRACION_GTIN_01.xlsx` al `MIGRACION_GTIN_13.xlsx`).
-   - Separación de casos pendientes por revisar en `Plantillas/GTIN/GTIN_PARA_REVISION.xlsx`.
-   - Generación del respaldo completo de trazabilidad en `Plantillas/GTIN/AUDITORIA_GTIN.xlsx`.
-4. **Respaldo local en unidad `Z:\` (11/12/2026):**
-   - Se estableció copia sincronizada del repositorio completo en `Z:\Proyecto-MigraciondeCodigos` junto con este informe de continuidad.
+   - Procesamiento de `GTIN_POR_CARGAR.xlsx` (**127.872 registros** en total):
+     - **126.803 registros** listos para carga en Odoo, divididos en **13 lotes de máximo 10.000 registros** (`MIGRACION_GTIN_01.xlsx` al `12.xlsx` con 10.000 registros c/u, y `MIGRACION_GTIN_13.xlsx` con 6.803 registros).
+     - **1.069 registros** separados para validación en `GTIN PARA REVISION.xlsx`.
+     - Respaldo de trazabilidad de los **126.803 registros** cruzados en `AUDITORIA DE GTIN.xlsx`.
+4. **Respaldo en unidad `Z:\` y reparación de compatibilidad con Microsoft Excel (11/12/2026):**
+   - Se estableció copia sincronizada del repositorio completo en `Z:\Proyecto-MigraciondeCodigos`.
+   - Se corrigieron las cabeceras internas ZIP (`flag_bits` Data Descriptor heredado de la plantilla base) en los **15 archivos `.xlsx`** de `Plantillas\GTIN\`, verificando su apertura directa sin errores en Microsoft Excel 16.0.
 
 ---
 
@@ -39,14 +41,17 @@
 - `MIGRACION_PREFIJOS_20260514.xlsx` / `MIGRACION_PREFIJOS_EMPRESAS_CARGADAS.xlsx` / `AUDITORIA_CRUCE_PREFIJOS.xlsx`
 - `MIGRACION_GTIN.xlsx` (plantilla base)
 
-### Carpeta `Plantillas\GTIN\` (lista para descarga / carga en Odoo)
-- `MIGRACION_GTIN_01.xlsx` a `MIGRACION_GTIN_13.xlsx` (13 archivos, ~211 KB a ~308 KB cada uno)
-- `GTIN_PARA_REVISION.xlsx` (~61 KB — casos que requieren revisión manual/validación)
-- `AUDITORIA_GTIN.xlsx` (~7,24 MB — auditoría completa del cruce; *procesar solo vía scripts*)
+### Carpeta `Plantillas\GTIN\` (reparada y verificada en Excel 16.0)
+- `MIGRACION_GTIN_01.xlsx` a `MIGRACION_GTIN_12.xlsx` (10.000 registros + encabezado cada uno, 22 columnas)
+- `MIGRACION_GTIN_13.xlsx` (6.803 registros + encabezado, 22 columnas)
+- `GTIN PARA REVISION.xlsx` (1.069 registros + encabezado, 12 columnas)
+- `AUDITORIA DE GTIN.xlsx` (126.803 registros + encabezado, 13 columnas — *procesar solo vía scripts*)
 
 ---
 
 ## 3. Pendientes / Próximos pasos
-- Utilizar/importar los 13 lotes de `Plantillas\GTIN\MIGRACION_GTIN_01.xlsx` ... `13.xlsx` en Odoo.
-- Revisar los registros incluidos en `Plantillas\GTIN\GTIN_PARA_REVISION.xlsx` y, una vez validados, generar su lote complementario de carga si corresponde.
-- *(Nota técnica para próximas sesiones)*: No abrir `GTIN_POR_CARGAR.xlsx`, `AUDITORIA_GTIN.xlsx` ni `Empresas Sistema de Gestion.xlsx` directamente en el contexto del chat; inspeccionarlos siempre mediante scripts de Python/PowerShell.
+- Entregar e importar los 13 lotes de `Plantillas\GTIN\MIGRACION_GTIN_01.xlsx` ... `13.xlsx` en Odoo.
+- Revisar los 1.069 registros incluidos en `Plantillas\GTIN\GTIN PARA REVISION.xlsx` y, una vez validados, generar su lote complementario de carga si corresponde.
+- *(Nota técnica para próximas sesiones)*:
+  1. No abrir `GTIN_POR_CARGAR.xlsx`, `AUDITORIA DE GTIN.xlsx` ni `Empresas Sistema de Gestion.xlsx` directamente en el contexto del chat; procesarlos siempre mediante scripts.
+  2. Al generar `.xlsx` con `zipfile` en Python copiando entradas de plantillas existentes, escribir siempre por nombre de ruta (`zout.writestr(name, data)`) y **nunca** pasar objetos `ZipInfo` crudos con `flag_bits=0x08`, para garantizar compatibilidad total con Microsoft Excel.
